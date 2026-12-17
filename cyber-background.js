@@ -60,7 +60,7 @@
       const x = i * fontSize + fontSize / 2;
       for (let y = 0; y < height; y += fontSize * 3) {
         if (Math.random() > 0.12) continue;
-        context.fillStyle = `rgba(255, 255, 255, ${random(0.03, 0.1).toFixed(3)})`;
+        context.fillStyle = `rgba(118, 169, 238, ${random(0.03, 0.1).toFixed(3)})`;
         context.fillText(pick(GLYPHS), x, y);
       }
     }
@@ -80,12 +80,12 @@
       const head = Math.random() > 0.92;
 
       context.fillStyle = head
-        ? `rgba(255, 255, 255, ${random(0.7, 1).toFixed(3)})`
-        : `rgba(255, 255, 255, ${random(0.15, 0.4).toFixed(3)})`;
+        ? `rgba(118, 169, 238, ${random(0.2, 0.35).toFixed(3)})`
+        : `rgba(118, 169, 238, ${random(0.06, 0.16).toFixed(3)})`;
       context.fillText(pick(GLYPHS), x, y);
 
       // Cola corta más tenue
-      context.fillStyle = "rgba(255, 255, 255, 0.12)";
+      context.fillStyle = "rgba(118, 169, 238, 0.12)";
       context.fillText(pick(GLYPHS), x, y - fontSize);
 
       drops[i] += speeds[i];
@@ -93,12 +93,6 @@
         drops[i] = random(-20, 0);
         speeds[i] = random(0.6, 1.6);
       }
-    }
-
-    // Parpadeo global muy ocasional (como interferencia)
-    if (Math.random() > 0.985) {
-      context.fillStyle = "rgba(255, 255, 255, 0.03)";
-      context.fillRect(0, 0, width, height);
     }
   }
 

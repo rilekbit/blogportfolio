@@ -1,7 +1,6 @@
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector(".main-nav");
 const links = [...document.querySelectorAll(".main-nav a")];
-const sections = [...document.querySelectorAll("main section[id]")];
 
 function closeMenu() {
   if (!menuButton || !navigation) return;
@@ -22,27 +21,16 @@ if (menuButton && navigation) {
 links.forEach((link) => link.addEventListener("click", closeMenu));
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeMenu();
+  if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menuButton.focus();
+  }
 });
 
 const desktopViewport = window.matchMedia("(min-width: 901px)");
 desktopViewport.addEventListener("change", (event) => {
   if (event.matches) closeMenu();
 });
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach((link) => {
-        link.classList.toggle("active", link.hash === `#${entry.target.id}`);
-      });
-    });
-  },
-  { rootMargin: "-25% 0px -65% 0px" }
-);
-
-sections.forEach((section) => observer.observe(section));
 
 /* Estela del puntero en todo el sitio */
 (() => {
@@ -106,52 +94,6 @@ sections.forEach((section) => observer.observe(section));
   })();
 })();
 
-/* Hero con typing (respeta reduced motion) */
-(() => {
-  const target = document.querySelector(".typed-text");
-  if (!target) return;
-  const phrases = [
-    "Cybersecurity Student",
-    "Redes y Sistemas",
-    "Python y Automatización",
-    "SOC · NOC · Forense"
-  ];
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    target.textContent = phrases[0];
-    return;
-  }
-  let phrase = 0;
-  let letter = phrases[0].length;
-  let erasing = true;
-
-  function step() {
-    const current = phrases[phrase];
-    if (erasing) {
-      letter -= 1;
-      target.textContent = current.slice(0, Math.max(letter, 0));
-      if (letter <= 0) {
-        erasing = false;
-        phrase = (phrase + 1) % phrases.length;
-        window.setTimeout(step, 450);
-        return;
-      }
-      window.setTimeout(step, 34);
-    } else {
-      const next = phrases[phrase];
-      letter += 1;
-      target.textContent = next.slice(0, letter);
-      if (letter >= next.length) {
-        erasing = true;
-        window.setTimeout(step, 2100);
-        return;
-      }
-      window.setTimeout(step, 62);
-    }
-  }
-
-  window.setTimeout(step, 2100);
-})();
-
 /* Reveal por sección + barra de progreso + volver arriba */
 (() => {
   const progress = document.querySelector(".scroll-progress span");
@@ -197,49 +139,6 @@ sections.forEach((section) => observer.observe(section));
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     });
   }
-
-  const year = document.getElementById("year");
-  if (year) year.textContent = String(new Date().getFullYear());
-})();
-
-/* Copiar correo con aviso */
-(() => {
-  const toast = document.querySelector(".toast");
-  let timer = null;
-  function notify(message) {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
-  }
-
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest(".copy-btn");
-    if (!button) return;
-    const text = button.getAttribute("data-copy") || "";
-    if (!text) return;
-    const done = () => {
-      button.textContent = "¡Copiado!";
-      notify("Correo copiado al portapapeles");
-      window.setTimeout(() => { button.textContent = "Copiar correo"; }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(() => notify(text));
-    } else {
-      const area = document.createElement("textarea");
-      area.value = text;
-      document.body.append(area);
-      area.select();
-      try {
-        document.execCommand("copy");
-        done();
-      } catch {
-        notify(text);
-      }
-      area.remove();
-    }
-  });
 })();
 
 /* Tilt sutil en cards (solo puntero fino, sin reduced motion) */
@@ -260,3 +159,10 @@ sections.forEach((section) => observer.observe(section));
     });
   });
 })();
+
+const embeddedVideo = document.querySelector(".embedded-video");
+embeddedVideo?.addEventListener("toggle", () => {
+  if (!embeddedVideo.open) return;
+  const player = embeddedVideo.querySelector("template");
+  player?.replaceWith(player.content.cloneNode(true));
+});
